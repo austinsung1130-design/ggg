@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>🕶 IP Hacker Scanner</title>
+
+<style>
+body{
+    background:#000;
+    color:#0f0;
+    font-family:monospace;
+    padding:20px;
+}
+
+/* 標題 */
+h1{
+    text-shadow:0 0 10px #0f0;
+}
+
+/* 面板 */
+.panel{
+    border:1px solid #0f0;
+    padding:15px;
+    margin-top:20px;
+    box-shadow:0 0 15px #0f0;
+}
+
+/* IP顯示 */
+#ipBox{
+    font-size:18px;
+    line-height:1.8;
+}
+
+/* 日誌 */
+#log{
+    height:150px;
+    overflow:auto;
+    font-size:12px;
+}
+
+/* 掃描條 */
+.bar{
+    width:100%;
+    height:10px;
+    background:#111;
+    margin-top:10px;
+}
+.fill{
+    height:100%;
+    width:0%;
+    background:#0f0;
+    box-shadow:0 0 10px #0f0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🕶 黑客 IP 掃描終端</h1>
+
+<div class="panel">
+    <div id="ipBox">🔍 初始化中...</div>
+
+    <div class="bar">
+        <div class="fill" id="progress"></div>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>📟 系統日誌</h3>
+    <div id="log"></div>
+</div>
+
+<script>
+// ===== 日誌 =====
+function log(msg){
+    const el=document.getElementById("log");
+    el.innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}<br>`;
+    el.scrollTop = el.scrollHeight;
+}
+
+// ===== 進度條動畫 =====
+function setProgress(p){
+    document.getElementById("progress").style.width = p + "%";
+}
+
+// ===== 打字效果 =====
+async function typeText(el, text, speed=30){
+    el.innerHTML="";
+    for(let i=0;i<text.length;i++){
+        el.innerHTML += text[i];
+        await new Promise(r=>setTimeout(r,speed));
+    }
+}
+
+// ===== IP 掃描 =====
+async function scanIP(){
+    try{
+        log("啟動掃描模組...");
+        setProgress(10);
+
+        await new Promise(r=>setTimeout(r,500));
+
+        log("請求外網 IP...");
+        const res = await fetch("https://ipwho.is/");
+        const d = await res.json();
+
+        setProgress(50);
+        log("解析地理資訊...");
+
+        await new Promise(r=>setTimeout(r,800));
+
+        setProgress(80);
+
+        const output = `
+🔐 IP 位址：${d.ip}
+🌍 國家：${d.country}
+🏙 城市：${d.city}
+📡 ISP：${d.connection.isp}
+📍 經緯度：${d.latitude}, ${d.longitude}
+⏰ 時區：${d.timezone.id}
+🏷 ASN：${d.connection.asn}
+`;
+
+        await typeText(document.getElementById("ipBox"), output, 20);
+
+        setProgress(100);
+        log("掃描完成 ✔");
+
+    }catch(e){
+        document.getElementById("ipBox").innerText="❌ 掃描失敗";
+        log("ERROR: 無法取得 IP（可能被瀏覽器限制）");
+    }
+}
+
+// 啟動
+scanIP();
+</script>
+
+</body>
+</html>
